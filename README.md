@@ -1,13 +1,24 @@
 # Kafka Study
 
-A small demo project for learning **Apache Kafka** with a microservices-style flow: an HTTP API produces messages to Kafka, and NestJS services are set up to consume them.
+A study project for **Apache Kafka** with a microservices-style flow.
+An Express API publishes messages to a Kafka topic.
+A NestJS service subscribes to that topic as a consumer.
+The producer works end to end. The consumer logic is still a stub.
 
 ## Architecture
 
-- **Generation service** (Express) — Accepts `POST /generate`, publishes to Kafka topic `generation-request`.
-- **Kafka** — Broker + Schema Registry + Kafka UI + REST Proxy (Docker).
-- **Moderation service** (NestJS) — Kafka consumer (group: `moderation-group`); scaffold only.
-- **Generation-complete service** (NestJS) — Placeholder for a second consumer.
+```mermaid
+flowchart LR
+    client[Client] -->|POST /generate| gen["Generation service<br/>(Express)"]
+    gen -->|publish| topic[("Kafka topic<br/>generation-request")]
+    topic -->|consume, group moderation-group| mod["Moderation service<br/>(NestJS, stub)"]
+    done["Generation-complete service<br/>(NestJS, placeholder)"]
+```
+
+- **Generation service** (Express): accepts `POST /generate` and publishes to the Kafka topic `generation-request`.
+- **Kafka**: broker, Schema Registry, Kafka UI and REST Proxy, in Docker.
+- **Moderation service** (NestJS): Kafka consumer in the group `moderation-group`. The handler is a stub.
+- **Generation-complete service** (NestJS): placeholder for a second consumer, not connected to Kafka yet.
 
 ## Prerequisites
 
@@ -99,7 +110,7 @@ kafka-study/
 │   ├── docker-compose.yml
 │   └── src/                  # Kafka config and schema registry usage
 ├── services/
-│   ├── generation/           # Express app — POST /generate → Kafka
+│   ├── generation/           # Express app: POST /generate → Kafka
 │   ├── moderation/           # NestJS Kafka consumer (moderation-group)
 │   └── generation_complete/  # NestJS placeholder consumer
 └── README.md
@@ -131,3 +142,7 @@ docker-compose down
 ```
 
 Stop the Node services with `Ctrl+C` in their terminals.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
